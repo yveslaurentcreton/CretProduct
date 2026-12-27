@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json.Nodes;
 using Api.Tests.Support;
 
@@ -18,14 +19,13 @@ public sealed class ProviderTests
 
         // Act
         var list = await client.GetStringAsync("/api/providers", Cancellation);
-        var database = await File.ReadAllBytesAsync(Path.Combine(application.Directory, "lookups.db"), Cancellation);
-        var journal = await File.ReadAllBytesAsync(Path.Combine(application.Directory, "lookups.db-wal"), Cancellation);
+        var stored = await ReadOpenFileAsync(application, "lookups.db") + await ReadOpenFileAsync(application, "lookups.db-wal");
 
         // Assert
         Assert.Contains("\"hasKey\":true", list, StringComparison.Ordinal);
         Assert.DoesNotContain(LookupApplication.Key, list, StringComparison.Ordinal);
-        Assert.Equal(-1, database.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(LookupApplication.Key)));
-        Assert.Equal(-1, journal.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(LookupApplication.Key)));
+        Assert.Contains("https://provider.example/v1", stored, StringComparison.Ordinal);
+        Assert.DoesNotContain(LookupApplication.Key, stored, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -136,7 +136,7 @@ public sealed class ProviderTests
         // Arrange
         await using var application = new LookupApplication();
         using var client = application.CreateClient();
-        using var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
 
         // Act
         using var response = await client.PostAsync("/api/providers", content, Cancellation);
@@ -144,6 +144,14 @@ public sealed class ProviderTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True((await response.ReadObjectAsync(Cancellation))["errors"]!.AsObject().ContainsKey(field));
+    }
+
+    // The service has the file open. Windows lets others read it only when they allow the writing.
+    private static async Task<string> ReadOpenFileAsync(LookupApplication application, string name)
+    {
+        await using var file = new FileStream(Path.Combine(application.Directory, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(file, Encoding.Latin1);
+        return await reader.ReadToEndAsync(Cancellation);
     }
 
     private static async Task<JsonObject> TestAsync(HttpClient client)
