@@ -38,7 +38,7 @@ CretProduct is one Linux container. On a machine with Docker and its Compose plu
 
 ```sh
 mkdir cretproduct && cd cretproduct
-curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.0/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.1/compose.yaml
 docker compose up --detach --wait
 ```
 

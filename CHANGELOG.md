@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/yveslaurentcreton/CretProduct/compare/v0.1.0...v0.1.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* a page that contradicts itself confirms nothing ([#6](https://github.com/yveslaurentcreton/CretProduct/issues/6)) ([92fa262](https://github.com/yveslaurentcreton/CretProduct/commit/92fa26259959f0862b976575c30a2a1dc6871fc7))
+* find covers without the search page that the cover database closes for programs ([#5](https://github.com/yveslaurentcreton/CretProduct/issues/5)) ([598cde8](https://github.com/yveslaurentcreton/CretProduct/commit/598cde840870c818d20f7739ccb8cca7d60e23d4))
+
 ## 0.1.0 (2026-12-27)
 
 
