@@ -103,14 +103,14 @@ internal sealed partial class RunLookup(
         if (identified.Content.Attributes is { } attributes)
         {
             _progress.Begin(lookup.Id, LookupStep.Check, lookup.Usage.Searches);
-            return EvidenceCollector.Collect(brand, [], await identifyingPages, attributes, identified.VisitedPages);
+            return EvidenceCollector.Collect(brand, [], await identifyingPages, attributes, identified.VisitedPages) with { CoverPages = identified.Content.CoverPages ?? [] };
         }
 
         var task = LookupTasks.Specify(found.Question, found.Reported, found.Type, identified.Content.Sources, _country);
         var specified = await AskAsync<SpecifyAnswer>(lookup, LookupStep.Specify, provider, task, cancellationToken);
         _progress.Begin(lookup.Id, LookupStep.Check, lookup.Usage.Searches);
         var pages = await _collector.CheckAsync(specified.Content.Sources, codes, cancellationToken);
-        return EvidenceCollector.Collect(brand, await identifyingPages, pages, specified.Content.Attributes, [.. identified.VisitedPages, .. specified.VisitedPages]);
+        return EvidenceCollector.Collect(brand, await identifyingPages, pages, specified.Content.Attributes, [.. identified.VisitedPages, .. specified.VisitedPages]) with { CoverPages = specified.Content.CoverPages ?? [] };
     }
 
     private async Task StoreAsync(Lookup lookup, Provider provider, FoundProduct found, CollectedEvidence collected, CancellationToken cancellationToken)
@@ -130,7 +130,7 @@ internal sealed partial class RunLookup(
             lookup.Show(product.Id);
             await _database.SaveChangesAsync(cancellationToken);
             _progress.Begin(lookup.Id, LookupStep.Cover, lookup.Usage.Searches);
-            var covers = await _covers.FindAsync(record, collected.Pictures, CoverSubject.Of(product, Verdict.On(product, found.Question)), provider, cancellationToken);
+            var covers = await _covers.FindAsync(record, collected, CoverSubject.Of(product, Verdict.On(product, found.Question)), provider, cancellationToken);
             lookup.AddUsage(covers.Usage);
             product.Illustrate(covers.Evidence with { Run = RunSoFar(lookup, provider) });
         }

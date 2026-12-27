@@ -47,10 +47,10 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
     private readonly ProviderCaller _providers = providers;
     private readonly ILogger<CoverFinder> _logger = logger;
 
-    public async Task<FoundCovers> FindAsync(EvidenceRecord evidence, IReadOnlyList<PagePictures> pages, CoverSubject copy, Provider provider, CancellationToken cancellationToken)
+    public async Task<FoundCovers> FindAsync(EvidenceRecord evidence, CollectedEvidence collected, CoverSubject copy, Provider provider, CancellationToken cancellationToken)
     {
-        var fromPages = _pictures.CollectCoversAsync(pages, cancellationToken);
-        var page = copy.Platform is null ? null : await _database.FindAsync(copy.Title, copy.Platform, cancellationToken);
+        var fromPages = _pictures.CollectCoversAsync(collected.Pictures, cancellationToken);
+        var page = copy.Platform is null ? null : await _database.FindAsync(collected.CoverPages, copy.Title, copy.Platform, cancellationToken);
         var (extended, databasePage) = AddPage(evidence, page);
         var fromDatabase = page is null ? [] : await SaveAsync(Choose(page.Fronts, copy), databasePage, cancellationToken);
         IReadOnlyList<EvidenceImage> found = [.. fromDatabase.Concat(await fromPages).DistinctBy(image => image.FileName)];

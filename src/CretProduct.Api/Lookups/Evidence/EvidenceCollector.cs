@@ -7,7 +7,11 @@ namespace Api.Lookups.Evidence;
 internal sealed record CollectedEvidence(
     IReadOnlyList<EvidencePage> Pages,
     IReadOnlyDictionary<string, IReadOnlyList<Reading>> Readings,
-    IReadOnlyList<PagePictures> Pictures);
+    IReadOnlyList<PagePictures> Pictures)
+{
+    // Where the provider found the game in the cover database.
+    public IReadOnlyList<string> CoverPages { get; init; } = [];
+}
 
 internal sealed class EvidenceCollector(PageReader reader)
 {

@@ -8,6 +8,10 @@ namespace Api.Tests.Support;
 internal sealed class StubWeb : HttpMessageHandler
 {
     private readonly ConcurrentDictionary<string, Func<HttpResponseMessage>> _pages = new();
+    private readonly ConcurrentQueue<string> _visited = new();
+
+    // Every address that was asked for, known or not.
+    public IReadOnlyCollection<string> Visited => _visited;
 
     public void AddPage(string url, string html) => _pages[url] = () => new HttpResponseMessage(HttpStatusCode.OK)
     {
@@ -28,7 +32,9 @@ internal sealed class StubWeb : HttpMessageHandler
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var response = _pages.TryGetValue(request.RequestUri!.AbsoluteUri, out var create) ? create() : new HttpResponseMessage(HttpStatusCode.NotFound);
+        var address = request.RequestUri!.AbsoluteUri;
+        _visited.Enqueue(address);
+        var response = _pages.TryGetValue(address, out var create) ? create() : new HttpResponseMessage(HttpStatusCode.NotFound);
         response.RequestMessage = request;
         return Task.FromResult(response);
     }

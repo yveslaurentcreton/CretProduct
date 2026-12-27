@@ -12,7 +12,6 @@ internal static class SampleGame
     public const string Code = "SLES-99001";
     public const string ShopPage = "https://northwind.example/sky-harbour";
     public const string CollectorPage = "https://collectors.example/sky-harbour";
-    public const string DatabaseResults = "https://gamesdb.launchbox-app.com/games/results/Sky%20Harbour";
     public const string DatabasePage = "https://gamesdb.launchbox-app.com/games/details/77-sky-harbour";
 
     private const string Pictures = "https://images.launchbox-app.com/";
@@ -33,6 +32,7 @@ internal static class SampleGame
             ["product"] = new JsonObject { ["brand"] = "Contoso Games", ["model"] = "Sky Harbour", ["partNumber"] = partNumber, ["eans"] = new JsonArray(Ean) },
             ["versions"] = new JsonArray([.. versions.Select(version => new JsonObject { ["name"] = version.Name, ["partNumber"] = version.PartNumber, ["ean"] = Ean })]),
             ["sources"] = new JsonArray(SampleAnswers.Source(1, ShopPage, "shop", Ean), SampleAnswers.Source(2, CollectorPage, "database", Ean, partNumber)),
+            ["coverPages"] = new JsonArray(DatabasePage),
             ["attributes"] = attributes,
         };
     }
@@ -57,14 +57,9 @@ internal static class SampleGame
         web.AddImage("https://northwind.example/limited.png", 500, 700);
     }
 
-    public static void AddCoverDatabase(StubWeb web)
+    public static void AddCoverDatabase(StubWeb web, string name = "Sky Harbour", string otherName = "Port du Ciel", string status = "Released", string address = DatabasePage)
     {
-        web.AddPage(DatabaseResults, """
-            <a class="item" href="/games/details/78-sky-harbour-ii"><div><h3 b-1>Sky Harbour II</h3> <p b-1>Sony Playstation 2</p></div></a>
-            <a class="item" href="/games/details/76-sky-harbour"><div><h3 b-1>Sky Harbour</h3> <p b-1>Nintendo GameCube</p></div></a>
-            <a class="item" href="/games/details/77-sky-harbour"><div><h3 b-1>Sky Harbour</h3> <p b-1>Sony Playstation 2</p></div></a>
-            """);
-        web.AddPage(DatabasePage, PageWith(
+        web.AddPage(address, PageWith(name, otherName, status,
             ("america.png", "Box - Front", "North America", 810, 1100),
             ("europe.png", "Box - Front", "Europe", 800, 1100),
             ("back.png", "Box - Back", "Europe", 805, 1100)));
@@ -73,9 +68,17 @@ internal static class SampleGame
     }
 
     // The page carries its data as one flat list, in which a field holds the position of its value.
-    private static string PageWith(params (string File, string Kind, string Region, int Width, int Height)[] pictures)
+    private static string PageWith(string name, string otherName, string status, params (string File, string Kind, string Region, int Width, int Height)[] pictures)
     {
-        var data = new List<object> { new { images = 1 } };
+        var data = new List<object>
+        {
+            new { game = 1 },
+            new { gameKey = 2, name = 3, platform = 4, released = 6, gameAlternateNames = 8 },
+            77, name,
+            new { name = 5 }, "Sony Playstation 2",
+            new { name = 7 }, status,
+            new List<int> { 9 }, new { name = 10, regionName = 11 }, otherName, "France",
+        };
         foreach (var picture in pictures)
         {
             var position = data.Count;
@@ -90,7 +93,7 @@ internal static class SampleGame
             data.AddRange([picture.File, picture.Kind, picture.Region, picture.Width, picture.Height]);
         }
 
-        return $"""<title>Sky Harbour - Games Database</title><script type="application/json" id="__NUXT_DATA__">{JsonSerializer.Serialize(data)}</script>""";
+        return $"""<title>{name}</title><script type="application/json" id="__NUXT_DATA__">{JsonSerializer.Serialize(data)}</script>""";
     }
 
     private static JsonArray Stated(string value) => new(new JsonObject { ["value"] = value, ["sources"] = new JsonArray(1, 2) });
