@@ -96,6 +96,56 @@ public sealed class AttributeJudgeTests
         Assert.Equal(Certainty.Disputed, judged.Certainty);
     }
 
+    // A shop with one layout in its title and another in its table.
+    [Fact]
+    public void Judge_PageThatContradictsItself_ConfirmsNeitherValue()
+    {
+        // Act
+        var judged = Judge("keyboardLayout", ("\"AZERTY\"", [Shop]), ("\"QWERTY\"", [Shop, Database]));
+
+        // Assert
+        Assert.Equal("QWERTY", judged!.Value.GetValue<string>());
+        Assert.Equal(Certainty.Disputed, judged.Certainty);
+        Assert.Equal([Shop, Database], judged.Pages);
+        Assert.Equal([Shop], Assert.Single(judged.Deviations).Pages);
+    }
+
+    [Fact]
+    public void Judge_MakerThatContradictsItself_FollowsTwoOtherSites()
+    {
+        // Act
+        var judged = Judge("memory", ("8", [Maker]), ("16", [Maker, Shop, Database]));
+
+        // Assert
+        Assert.Equal(16, judged!.Value.GetValue<decimal>());
+        Assert.Equal(Certainty.Confirmed, judged.Certainty);
+    }
+
+    [Fact]
+    public void Judge_OnlyOnePageAndItContradictsItself_IsDisputed()
+    {
+        // Act
+        var judged = Judge("memory", ("8", [Shop]), ("16", [Shop]));
+
+        // Assert
+        Assert.Equal(8, judged!.Value.GetValue<decimal>());
+        Assert.Equal(Certainty.Disputed, judged.Certainty);
+        Assert.Single(judged.Deviations);
+    }
+
+    // Saying the same with more detail is no contradiction.
+    [Fact]
+    public void Judge_PageThatAddsDetail_StillCounts()
+    {
+        // Act
+        var judged = Judge("storageType", ("\"SSD\"", [Shop, Database]), ("\"NVMe SSD\"", [Shop, OtherShop]));
+
+        // Assert
+        Assert.Equal("NVMe SSD", judged!.Value.GetValue<string>());
+        Assert.Equal(Certainty.Confirmed, judged.Certainty);
+        Assert.Empty(judged.Deviations);
+    }
+
     [Fact]
     public void Judge_TwoSitesWithMoreDetail_ShowsTheDetail()
     {

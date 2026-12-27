@@ -28,11 +28,11 @@ internal static class AttributeJudge
             return null;
         }
 
-        var leading = Lead(attribute, statements, weights);
-        var chosen = Refine(attribute, leading, statements, weights);
-        var pages = PagesSupporting(attribute, chosen, statements);
-        var deviations = statements.Where(statement => attribute.Compare(statement.Value, chosen.Value) == Agreement.Different).ToList();
-        return new JudgedAttribute(chosen.Value, CertaintyOf(attribute, pages, deviations, weights), pages, deviations);
+        var counted = WithoutUndecidedPages(attribute, statements);
+        var leading = Lead(attribute, counted, weights);
+        var chosen = Refine(attribute, leading, counted, weights);
+        var certainty = CertaintyOf(attribute, PagesSupporting(attribute, chosen, counted), Deviating(attribute, chosen, counted), weights);
+        return new JudgedAttribute(chosen.Value, certainty, PagesSupporting(attribute, chosen, statements), Deviating(attribute, chosen, statements));
     }
 
     // What the pages say stays visible beside the corrected value.
@@ -68,6 +68,18 @@ internal static class AttributeJudge
 
         return statements;
     }
+
+    // A page that states two different values does not tell which one is right, so it counts for neither.
+    private static List<Statement> WithoutUndecidedPages(AttributeDefinition attribute, List<Statement> statements)
+    {
+        var undecided = statements
+            .SelectMany(statement => Deviating(attribute, statement, statements).SelectMany(other => other.Pages.Intersect(statement.Pages)))
+            .ToHashSet();
+        return [.. statements.Select(statement => statement with { Pages = [.. statement.Pages.Where(page => !undecided.Contains(page))] })];
+    }
+
+    private static List<Statement> Deviating(AttributeDefinition attribute, Statement chosen, List<Statement> statements) =>
+        [.. statements.Where(statement => attribute.Compare(statement.Value, chosen.Value) == Agreement.Different)];
 
     // The maker's page about exactly this product goes first. Then the value that most sites state, and at a tie the
     // maker, then pages that show the exact code, then a database before a shop.

@@ -27,9 +27,10 @@ then its attributes.
 3. At a tie, the maker's other pages, then pages that show the exact code, then a
    database before a shop.
 
-A page counts as the maker's only when the name of the site is that of the brand. A
-less precise value does not contradict a more precise one: "SSD" and "NVMe SSD" agree,
-and the more precise one is shown once two sites state it.
+A page that states two different values counts for neither. A page counts as the
+maker's only when the name of the site is that of the brand. A less precise value does
+not contradict a more precise one: "SSD" and "NVMe SSD" agree, and the more precise one
+is shown once two sites state it.
 
 What the other pages say stays visible, with links. Nothing is called confirmed on
 the word of one site.
