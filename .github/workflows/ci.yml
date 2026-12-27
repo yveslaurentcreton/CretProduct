@@ -11,9 +11,9 @@
 #   the build of website/ from docs/, the check of the built pages, and a check
 #   that the build changed no tracked file.
 # - Images: build both variants, without and with Codex, for linux/amd64 and
-#   linux/arm64, into OCI archives that are kept as the artifact `images` of
-#   the run. The version comes from .release-please-manifest.json for the merge
-#   of a release pull request and is the development version otherwise
+#   linux/arm64, into OCI archives that are kept as an artifact per variant.
+#   The version comes from .release-please-manifest.json for the merge of a
+#   release pull request and is the development version otherwise
 #   (scripts/image-version.mjs). Every check below uses these archives, and a
 #   release publishes them unchanged.
 # - End-to-end: the image without Codex, started with the compose example,
@@ -214,11 +214,18 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: images
-          path: "*.oci.tar"
+          name: cretproduct
+          path: cretproduct.oci.tar
           if-no-files-found: error
           retention-days: 7
           # The layers are compressed already.
+          compression-level: 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cretproduct-codex
+          path: cretproduct-codex.oci.tar
+          if-no-files-found: error
+          retention-days: 7
           compression-level: 0
 
   end-to-end:
@@ -232,7 +239,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: images
+          name: cretproduct
       - name: Load the image
         run: skopeo copy --override-os linux --override-arch amd64 oci-archive:cretproduct.oci.tar docker-daemon:cretproduct:e2e
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -274,7 +281,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: images
+          name: ${{ matrix.image }}
       - name: Load the image
         run: |
           command -v skopeo >/dev/null || { sudo apt-get update -q && sudo apt-get install -yq skopeo; }
@@ -320,7 +327,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: images
+          name: ${{ matrix.image }}
       # Trivy reads the first image of a multi-platform layout whatever
       # platform it is asked for, so the platform is copied out on its own,
       # with its manifest unchanged.
