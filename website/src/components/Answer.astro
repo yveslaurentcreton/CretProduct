@@ -1,0 +1,168 @@
+---
+// An answer of CretProduct about a laptop that does not exist, in the way its screens show one: a barcode goes in, and
+// fixed lines come out, each with its certainty and the pages that say so. It is a picture of the product with its own
+// words as its text alternative; its parts are hidden, so that a screen reader does not read them a second time.
+const lines = [
+  { name: "Processor", value: "Contoso C5-1334U", certainty: "Confirmed", pages: [1, 2, 3] },
+  { name: "Memory", value: "16 GB", certainty: "Confirmed", pages: [1, 2, 3] },
+  { name: "Wi-Fi", value: "Wi-Fi 5", other: "Wi-Fi 6E", certainty: "Confirmed", pages: [1, 2] },
+  { name: "USB-C ports", value: "1", other: "2", certainty: "Disputed", pages: [1] },
+];
+
+// The widths of the bars and gaps of a barcode, in units. Only for the eye: it encodes nothing.
+const bars = [1, 1, 2, 1, 1, 3, 1, 2, 1, 1, 3, 1, 1, 2, 2, 1, 1, 1, 3, 1, 2, 2, 1, 1, 1, 3, 1, 1, 2, 1, 1, 2, 1, 1, 3, 1, 1, 1, 2, 1, 1];
+let x = 0;
+const drawn = bars.map((width, index) => {
+  const bar = { x, width, isBar: index % 2 === 0, isGuard: index < 3 || index > bars.length - 4 };
+  x += width;
+  return bar;
+});
+---
+
+<div class="answer" role="img" aria-label="An example. The barcode 9520000123451 leads to a laptop, the Contoso Book 17. Each of its values shows on which pages it stands. Two pages agree on Wi-Fi 5 while a third says Wi-Fi 6E. The number of USB-C ports is disputed.">
+  <div class="question" aria-hidden="true">
+    <svg viewBox={`0 0 ${x} 22`} preserveAspectRatio="none">
+      {drawn.filter((bar) => bar.isBar).map((bar) => <rect x={bar.x} y="0" width={bar.width} height={bar.isGuard ? 22 : 19} />)}
+    </svg>
+    <span>9 520000 123451</span>
+  </div>
+  <div class="product" aria-hidden="true">
+    <strong>Contoso Book 17</strong>
+    <span class="found">Found</span>
+  </div>
+  <ul class="lines" aria-hidden="true">
+    {
+      lines.map((line) => (
+        <li>
+          <span class="name">{line.name}</span>
+          <span class="value">
+            {line.value}
+            {line.other && <span class="other">≠ {line.other}</span>}
+          </span>
+          <span class:list={["certainty", { disputed: line.certainty === "Disputed" }]}>
+            {line.certainty}
+            <span class="pages">{line.pages.map((page) => <b>{page}</b>)}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .answer {
+    width: 27rem;
+    max-width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.875rem;
+    box-shadow: 0 1.25rem 3rem -1.5rem color-mix(in srgb, var(--accent) 45%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .question {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: center;
+    padding: 1.375rem 1.5rem 1rem;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--accent-line);
+  }
+  .question svg {
+    display: block;
+    width: 15rem;
+    max-width: 100%;
+    height: 3.5rem;
+    fill: var(--accent);
+  }
+  .question span {
+    font: 0.75rem/1.4 var(--sl-font-mono);
+    letter-spacing: 0.22em;
+    color: var(--quiet);
+  }
+  .product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem 0.75rem;
+  }
+  .product strong {
+    font: 700 1.125rem/1.3 var(--site-font-heading);
+    letter-spacing: -0.02em;
+  }
+  .found {
+    padding: 0.05rem 0.6rem;
+    border-radius: 99px;
+    background: var(--good-soft);
+    color: var(--good);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .lines {
+    margin: 0;
+    padding: 0 1.25rem 0.625rem;
+    list-style: none;
+  }
+  .lines li {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    margin: 0;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .name,
+  .certainty {
+    color: var(--quiet);
+  }
+  .value {
+    font-weight: 600;
+  }
+  .other {
+    display: block;
+    font-weight: 400;
+    color: var(--doubt);
+  }
+  .certainty {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .certainty.disputed {
+    font-weight: 600;
+    color: var(--doubt);
+  }
+  .pages {
+    margin-left: 0.25rem;
+  }
+  .pages b {
+    display: inline-block;
+    min-width: 1.05rem;
+    margin-left: 0.15rem;
+    padding-inline: 0.2rem;
+    border-radius: 0.25rem;
+    background: var(--sunken);
+    color: var(--quiet);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.05rem;
+    text-align: center;
+  }
+  @media (max-width: 59.99rem) {
+    .answer {
+      justify-self: stretch;
+      width: auto;
+      max-width: 34rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .lines li {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
+    .certainty {
+      grid-column: 2;
+    }
+  }
+</style>

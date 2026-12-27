@@ -1,0 +1,111 @@
+---
+title: One product. Everything about it.
+template: splash
+hero:
+  title: One product. Everything about&nbsp;it.
+  tagline: Give CretProduct a barcode, a type number or a name. An AI of your choice searches the web, CretProduct checks what the pages say, and you get one fixed answer, on your own server.
+  actions:
+    - text: Get started
+      link: /CretProduct/installation/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/yveslaurentcreton/CretProduct
+      icon: external
+      variant: minimal
+---
+
+import { LinkButton } from "@astrojs/starlight/components";
+
+import "../../styles/landing.css";
+import Start from "../../components/Start.astro";
+import Steps from "../../components/Steps.astro";
+
+{/* Every statement below about what CretProduct does holds for the documented release and links to the page that says so. */}
+
+## Start in three commands
+
+CretProduct is one Linux container. On a machine with Docker and its Compose plugin:
+
+<Start />
+
+Open `http://localhost:8080`, add an AI provider and look something up. [Installation](/CretProduct/installation/) explains each step, and [On your own network](/CretProduct/hosting/) shows how to share it, also with Podman, on Kubernetes or on a NAS.
+
+## Why not simply ask an AI
+
+<div class="choices not-content">
+  <div>
+    <h3>A chat with an AI</h3>
+    <p>sounds just as sure when it is wrong, and answers in another form every time.</p>
+  </div>
+  <div>
+    <h3>A product database</h3>
+    <p>knows what someone put in it, and rarely tells where that came from.</p>
+  </div>
+  <div class="ours">
+    <h3>CretProduct</h3>
+    <p>lets an AI search, <a href="/CretProduct/how-it-works/">checks the pages itself</a>, and <a href="/CretProduct/looking-up/#how-certain-it-is">says how certain every value is</a>.</p>
+  </div>
+</div>
+
+## How an answer is made
+
+<Steps />
+
+What is not found stays empty: there is never a guess. [How an answer is made](/CretProduct/how-it-works/) has the rules, and their limits.
+
+## What you get
+
+<dl class="facts not-content">
+  <div>
+    <dt>The same lines every time</dt>
+    <dd>Laptops, phones, tablets, monitors, printers and video games each have a fixed list of attributes, in fixed units. So two products can be compared line by line, whoever made them. <a href="/CretProduct/product-types/">Product types</a></dd>
+  </div>
+  <div>
+    <dt>Doubt that you can see</dt>
+    <dd>When pages contradict each other, you see what each one says and press the right value. When a barcode fits several versions, they are listed to choose from. <a href="/CretProduct/looking-up/#when-something-is-in-doubt">When something is in doubt</a></dd>
+  </div>
+  <div>
+    <dt>The right cover</dt>
+    <dd>For a video game the AI looks at the pictures of the box, and the front of exactly your version goes first: this platform, region, language and edition. <a href="/CretProduct/video-games/#covers">Covers</a></dd>
+  </div>
+  <div>
+    <dt>Your word is final</dt>
+    <dd>What you correct or choose by hand stays, also when you look the product up again. <a href="/CretProduct/looking-up/#when-something-is-in-doubt">Correcting an answer</a></dd>
+  </div>
+  <div>
+    <dt>One document for your own systems</dt>
+    <dd>Every lookup returns the same JSON document through an HTTP API, whatever the product or the provider. <a href="/CretProduct/api/">From another system</a></dd>
+  </div>
+</dl>
+
+## Made to run on your own server
+
+<dl class="facts not-content">
+  <div>
+    <dt>One container, one volume</dt>
+    <dd>The Compose file runs it hardened: a read-only file system, no Linux capabilities and a user without root rights. <a href="/CretProduct/installation/">Installation</a></dd>
+  </div>
+  <div>
+    <dt>The AI you already pay for</dt>
+    <dd>An address that speaks OpenAI's Responses API, Claude through its API, or Codex with your own ChatGPT subscription. <a href="/CretProduct/providers/">AI providers</a></dd>
+  </div>
+  <div>
+    <dt>A limit on what it spends</dt>
+    <dd>Known products are answered from storage, and a daily maximum limits the new ones. <a href="/CretProduct/configuration/">Configuration</a></dd>
+  </div>
+  <div>
+    <dt>Nothing you did not ask for</dt>
+    <dd>It connects to your provider and to the pages about your product. There is no telemetry, and a web page cannot lead it into your network. <a href="/CretProduct/security/">Privacy and security</a></dd>
+  </div>
+</dl>
+
+## Where the project stands
+
+CretProduct is in early development. It has no sign-in of its own, so keep it on a network that you trust or [put one in front](/CretProduct/hosting/#with-https-and-a-sign-in). Its documentation says what it does today, and nothing that is only planned.
+
+The [releases](https://github.com/yveslaurentcreton/CretProduct/releases) list each version with what changed.
+
+<div class="actions not-content">
+  <LinkButton href="/CretProduct/installation/" icon="right-arrow">Get started</LinkButton>
+  <LinkButton href="https://github.com/yveslaurentcreton/CretProduct" variant="minimal" icon="external">View on GitHub</LinkButton>
+</div>

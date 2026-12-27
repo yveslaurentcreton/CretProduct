@@ -1,0 +1,25 @@
+# Laid over the compose example by the end-to-end run: the image under test, never pulled, in a container and on a port
+# of its own, so a CretProduct on 8080 is left alone. A stand-in answers in the place of an AI provider.
+services:
+  cretproduct:
+    image: ${CRETPRODUCT_IMAGE:-cretproduct:e2e}
+    container_name: cretproduct-e2e
+    pull_policy: never
+    ports: !override
+      - "127.0.0.1:${CRETPRODUCT_E2E_PORT:-18080}:8080"
+    healthcheck:
+      start_period: 30s
+      start_interval: 1s
+    # The run asks nothing of the internet: this name leads to an address that the service refuses to visit.
+    extra_hosts: ["gamesdb.launchbox-app.com:127.0.0.1"]
+
+  provider:
+    image: node:24.22.0-trixie-slim
+    command: ["node", "/provider/stand-in-provider.mjs"]
+    environment:
+      HOST: 0.0.0.0
+      DELAY: "150"
+    volumes:
+      # Relative to the compose example, the first of the two files.
+      - ./tests/CretProduct.EndToEnd:/provider:ro
+    init: true

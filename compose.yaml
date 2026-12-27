@@ -1,0 +1,31 @@
+# Starts CretProduct on this machine. See docs/installation.md.
+#
+#   docker compose up --detach
+#
+# Then open http://localhost:8080 and add a provider.
+
+name: cretproduct
+
+services:
+  cretproduct:
+    # Each release sets its own version here.
+    image: ghcr.io/yveslaurentcreton/cretproduct:0.1.0 # x-release-please-version
+    container_name: cretproduct
+    restart: unless-stopped
+    ports:
+      # Only this machine reaches it. See docs/hosting.md to share it on your network.
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Lookups that call a provider, in any 24 hours.
+      Lookups__MaximumPerDay: 50
+      # Which country version of a product you mean, in two letters.
+      # Lookups__Country: BE
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

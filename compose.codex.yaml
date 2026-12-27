@@ -1,0 +1,15 @@
+# Adds Codex, which works with your own ChatGPT subscription and is meant for your own use. See docs/providers.md.
+#
+#   docker compose --file compose.yaml --file compose.codex.yaml up --detach
+#
+# Then add a provider of the kind Codex and sign in.
+
+services:
+  cretproduct:
+    # The same version, in the variant that holds Codex.
+    image: ghcr.io/yveslaurentcreton/cretproduct:${CRETPRODUCT_VERSION:-0.1.0}-codex # x-release-please-version
+    volumes:
+      - codex:/codex
+
+volumes:
+  codex:

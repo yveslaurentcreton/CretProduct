@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/CretProduct.Api/CretProduct.Api.csproj" />
+  <Project Path="tests/CretProduct.Api.Tests/CretProduct.Api.Tests.csproj" />
+</Solution>

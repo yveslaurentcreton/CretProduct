@@ -1,0 +1,64 @@
+---
+// How an answer is made: the AI searches, the code checks and decides. An ordered list, so the drawing is its own text
+// alternative. `role="list"`: some screen readers drop the role of a list without markers.
+---
+
+<ol class="steps not-content" role="list">
+  <li>
+    <span class="who">The AI</span>
+    <strong>Searches and reports</strong>
+    <span>which page states which value, in a fixed form. It cannot add an attribute or a unit, and it does not choose.</span>
+  </li>
+  <li>
+    <span class="who">CretProduct</span>
+    <strong>Opens the pages itself</strong>
+    <span>looks for the exact code on them, and brings every value into one unit.</span>
+  </li>
+  <li>
+    <span class="who">CretProduct</span>
+    <strong>Decides by fixed rules</strong>
+    <span>The maker's page goes first, then what most sites say. What contradicts it stays visible.</span>
+  </li>
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--surface);
+  }
+  .steps li {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 1.25rem 1.375rem 1.375rem;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .steps li + li {
+    border-left: 1px solid var(--line);
+  }
+  .who {
+    font: 600 0.75rem/1.4 var(--sl-font-mono);
+    color: var(--accent);
+  }
+  .steps strong {
+    font: 650 1.0625rem/1.3 var(--site-font-heading);
+    color: var(--ink);
+  }
+  @media (max-width: 50rem) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps li + li {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

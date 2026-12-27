@@ -1,0 +1,23 @@
+/* The colours of CretProduct, for its screens and for the documentation site. Which side counts follows from the
+   color-scheme of whoever uses them. */
+:root {
+  --ground: light-dark(#f7f6f9, #131118);
+  --surface: light-dark(#ffffff, #1a1720);
+  --sunken: light-dark(#eeebf1, #242029);
+  --line: light-dark(#dfdbe5, #2f2a37);
+  --line-strong: light-dark(#bab4c4, #544c5f);
+  --ink: light-dark(#1b1721, #ece9f0);
+  --quiet: light-dark(#5d5767, #a69fb1);
+  --accent: light-dark(#7f2fb0, #cf8bf5);
+  --accent-strong: light-dark(#69229a, #ddaafa);
+  --accent-ink: light-dark(#ffffff, #21092f);
+  --accent-soft: light-dark(#f4eafb, #2b1a38);
+  --accent-line: light-dark(#dcbdf0, #573470);
+  --good: light-dark(#1c6b46, #74cf9d);
+  --good-soft: light-dark(#e4f3ea, #14291f);
+  --doubt: light-dark(#83500a, #ebb45c);
+  --doubt-soft: light-dark(#fbf0da, #2e2310);
+  --bad: light-dark(#a42a1f, #ff978b);
+  --bad-soft: light-dark(#fbe9e7, #331815);
+  --code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
