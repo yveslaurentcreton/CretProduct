@@ -9,7 +9,7 @@ You need Docker with its Compose plugin, and one [AI provider](providers.md).
 
 ```sh
 mkdir cretproduct && cd cretproduct
-curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.0/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.1/compose.yaml
 docker compose up --detach --wait
 ```
 
@@ -30,7 +30,7 @@ the image that holds Codex. In the same folder:
 <!-- x-release-please-start-version -->
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.0/compose.codex.yaml
+curl -fsSLO https://raw.githubusercontent.com/yveslaurentcreton/CretProduct/v0.1.1/compose.codex.yaml
 echo 'COMPOSE_FILE=compose.yaml:compose.codex.yaml' > .env
 docker compose up --detach --wait
 ```

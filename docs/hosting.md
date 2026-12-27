@@ -110,7 +110,7 @@ create `~/.config/containers/systemd/cretproduct.container`:
 Description=CretProduct
 
 [Container]
-Image=ghcr.io/yveslaurentcreton/cretproduct:0.1.0
+Image=ghcr.io/yveslaurentcreton/cretproduct:0.1.1
 ContainerName=cretproduct
 PublishPort=8080:8080
 Volume=cretproduct-data:/data
@@ -181,7 +181,7 @@ spec:
         fsGroup: 1654
       containers:
         - name: cretproduct
-          image: ghcr.io/yveslaurentcreton/cretproduct:0.1.0
+          image: ghcr.io/yveslaurentcreton/cretproduct:0.1.1
           ports:
             - name: http
               containerPort: 8080
