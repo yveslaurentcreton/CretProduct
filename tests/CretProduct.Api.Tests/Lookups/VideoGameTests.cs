@@ -28,6 +28,7 @@ public sealed class VideoGameTests
         Assert.Equal("Sky Harbour", document["product"]!["model"]!.GetValue<string>());
         Assert.Equal("confirmed", document.Attribute("releaseDate")["certainty"]!.GetValue<string>());
         Assert.Equal(["answer", "look"], application.Provider.Calls.Select(call => call.TaskName));
+        Assert.Contains("\"coverPages\"", application.Provider.Calls.First().Body.ToJsonString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -40,15 +41,19 @@ public sealed class VideoGameTests
         var identified = answer.DeepClone().AsObject();
         identified.Remove("attributes");
         identified["product"]!["type"] = "game";
+        identified.Remove("coverPages");
+        SampleGame.AddCoverDatabase(application.Web);
         application.Provider.Answer(identified, SampleGame.AllPages);
-        application.Provider.Answer(new JsonObject { ["sources"] = answer["sources"]!.DeepClone(), ["attributes"] = answer["attributes"]!.DeepClone() }, SampleGame.AllPages);
+        application.Provider.Answer(new JsonObject { ["coverPages"] = new JsonArray(SampleGame.DatabasePage), ["sources"] = answer["sources"]!.DeepClone(), ["attributes"] = answer["attributes"]!.DeepClone() }, SampleGame.AllPages);
+        application.Provider.Answer(SampleGame.Looked(("front", "same")));
 
         // Act
         var document = await client.LookUpAsync(new { query = SampleGame.Ean }, Cancellation);
 
         // Assert
         Assert.Equal("Sky Harbour (PlayStation 2)", document["product"]!["name"]!.GetValue<string>());
-        Assert.Equal(["identify", "specify"], application.Provider.Calls.Select(call => call.TaskName));
+        Assert.Single(document["images"]!.AsArray());
+        Assert.Equal(["identify", "specify", "look"], application.Provider.Calls.Select(call => call.TaskName));
     }
 
     [Fact]
@@ -96,7 +101,7 @@ public sealed class VideoGameTests
         Assert.Null(document["images"]![0]!["version"]);
     }
 
-    // The site gives a game under another name. Only someone who looks can tell whether it is the asked one.
+    // The page does not know the asked title. Only someone who looks can tell whether it is the asked game.
     [Theory]
     [InlineData(true, 2)]
     [InlineData(false, 1)]
@@ -106,8 +111,7 @@ public sealed class VideoGameTests
         await using var application = new LookupApplication();
         using var client = await application.CreateClientWithProviderAsync();
         SampleGame.AddShop(application.Web);
-        SampleGame.AddCoverDatabase(application.Web);
-        application.Web.AddPage(SampleGame.DatabaseResults, """<a href="/games/details/77-sky-harbour"><h3>Cloud Haven</h3><p>Sony Playstation 2</p></a>""");
+        SampleGame.AddCoverDatabase(application.Web, name: "Cloud Haven");
         application.Provider.Answer(SampleGame.Answer(), SampleGame.AllPages);
         if (canLook)
         {

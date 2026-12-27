@@ -9,7 +9,8 @@ internal sealed record IdentifyAnswer(
     ReportedProduct Product,
     IReadOnlyList<ReportedPage> Sources,
     IReadOnlyList<ProductVersion>? Versions = null,
-    IReadOnlyDictionary<string, IReadOnlyList<Reading>>? Attributes = null);
+    IReadOnlyDictionary<string, IReadOnlyList<Reading>>? Attributes = null,
+    IReadOnlyList<string>? CoverPages = null);
 
 internal sealed record ReportedProduct(string Brand, string Model, string PartNumber, IReadOnlyList<string> Eans, string? Type = null);
 

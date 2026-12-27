@@ -9,7 +9,7 @@ internet:
 | --- | --- | --- |
 | Your provider | Every new lookup and every test | The question, the product type and country, the pages found so far, and for a game the pictures of its box |
 | The pages that the provider reports | Looking for the exact code and a picture | That someone at your address opens that page. The visitor calls itself `ProductPageReader` |
-| `gamesdb.launchbox-app.com` and `images.launchbox-app.com` | Covers, for a video game only | The title of the game |
+| `gamesdb.launchbox-app.com` and `images.launchbox-app.com` | Covers, for a video game only | That someone at your address opens the page of that game |
 
 With Codex, the provider is OpenAI, at `chatgpt.com` and `auth.openai.com`.
 

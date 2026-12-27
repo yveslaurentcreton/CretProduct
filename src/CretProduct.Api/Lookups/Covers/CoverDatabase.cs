@@ -1,29 +1,26 @@
 using System.Collections.Frozen;
 using System.Globalization;
-using System.Net;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Api.Pages;
 
 namespace Api.Lookups.Covers;
 
-// The page of a game in the database, with the fronts of its boxes. HasAskedTitle is false for a game that the site
-// found under another name.
+// The page of a game in the database, with the fronts of its boxes. HasAskedTitle is false when the page does not know
+// the game under the asked title.
 internal sealed record CoverPage(Uri Address, string Title, bool HasAskedTitle, IReadOnlyList<CoverFront> Fronts);
 
 // Region as the database names it, such as Europe or Germany. Null when it does not say.
 internal sealed record CoverFront(Uri Picture, string? Region, int Width, int Height);
 
 // The LaunchBox Games Database: scans of boxes by platform and region, made by volunteers. It has no interface for
-// other programs, so this reads its pages.
+// other programs and closes its search page for them. So the provider finds the page of a game, and this only reads it.
 internal sealed partial class CoverDatabase(PublicWebClient web, ILogger<CoverDatabase> logger)
 {
-    private const string Site = "https://gamesdb.launchbox-app.com";
+    public const string Site = "gamesdb.launchbox-app.com";
+
     private const string Pictures = "https://images.launchbox-app.com";
-    private const string Front = "Box - Front";
-    private const string Released = "Released";
+    private const int MaximumPages = 3;
     private const int MaximumBytes = 4 * 1024 * 1024;
 
     // The site refuses visitors who ask too much at once, so lookups wait for each other here.
@@ -69,86 +66,62 @@ internal sealed partial class CoverDatabase(PublicWebClient web, ILogger<CoverDa
 
     public static bool Knows(string platform) => Platforms.ContainsKey(platform);
 
-    // Null when the site does not answer or does not know the game.
-    public async Task<CoverPage?> FindAsync(string title, string platform, CancellationToken cancellationToken)
+    // Of the pages that the provider found: the one that knows the asked title, or else the first one about a game for
+    // this platform. A game may stand there more than once, such as an ordinary and an international version.
+    public async Task<CoverPage?> FindAsync(IReadOnlyList<string> addresses, string title, string platform, CancellationToken cancellationToken)
     {
         if (!Platforms.TryGetValue(platform, out var platformName))
         {
             return null;
         }
 
+        var games = addresses.Select(address => GameNumber().Match(address)).Where(game => game.Success).DistinctBy(game => game.Groups["number"].Value).Take(MaximumPages);
+        CoverPage? first = null;
         await Turn.WaitAsync(cancellationToken);
         try
         {
-            var results = await ReadAsync(new Uri($"{Site}/games/results/{Uri.EscapeDataString(title.Replace('/', ' '))}"), cancellationToken);
-            if (results is null || FindGame(results, title, platformName) is not var (address, hasAskedTitle) || await ReadAsync(address, cancellationToken) is not { } page)
+            foreach (var game in games)
             {
-                return null;
-            }
+                var page = await ReadAsync(new Uri($"https://{Site}/games/details/{game.Groups["game"].Value}"), title, platformName, cancellationToken);
+                if (page is { HasAskedTitle: true })
+                {
+                    return page;
+                }
 
-            var fronts = FrontsIn(page);
-            if (fronts.Count == 0)
-            {
-                LogNoFronts(address);
+                first ??= page;
             }
-
-            return new CoverPage(address, TextOf(PageTitle().Match(page).Groups[1].Value), hasAskedTitle, fronts);
         }
         finally
         {
             Turn.Release();
         }
+
+        return first;
     }
 
-    // The game with exactly this title, or else the first one that the site gives: it knows the other names under which a
-    // game came out, such as the European one. Fan-made versions are left out.
-    private static (Uri Address, bool HasAskedTitle)? FindGame(string results, string title, string platformName)
+    // Null when the page is about another platform, or when the site does not answer.
+    private async Task<CoverPage?> ReadAsync(Uri address, string title, string platformName, CancellationToken cancellationToken)
     {
-        var games = Results().Matches(results)
-            .Where(result => TextOf(result.Groups["platform"].Value).Equals(platformName, StringComparison.OrdinalIgnoreCase))
-            .Where(result => !result.Groups["status"].Success || TextOf(result.Groups["status"].Value) == Released)
-            .Select(result => (Address: new Uri($"{Site}{result.Groups["path"].Value}"), HasAskedTitle: KeyOf(TextOf(result.Groups["title"].Value)) == KeyOf(title)))
-            .OrderByDescending(game => game.HasAskedTitle)
-            .ToList();
-        return games.Count == 0 ? null : games[0];
-    }
-
-    // The page carries its data as one flat list, in which a field holds the position of its value.
-    private static List<CoverFront> FrontsIn(string page)
-    {
-        if (Parse(PageData().Match(page).Groups[1].Value) is not { } data)
-        {
-            return [];
-        }
-
-        return
-        [
-            .. data.OfType<JsonObject>()
-                .Where(item => item.ContainsKey("fullGameImageFileName") && Text(item, "imageTypeName") == Front)
-                .Select(item => (File: Text(item, "fullGameImageFileName"), Region: Text(item, "regionName"), Width: Count(item, "fullGameImageWidth"), Height: Count(item, "fullGameImageHeight")))
-                .Where(front => front.File is not null)
-                .Select(front => new CoverFront(new Uri($"{Pictures}/{Uri.EscapeDataString(front.File!)}"), front.Region, front.Width, front.Height)),
-        ];
-
-        JsonNode? ValueOf(JsonObject item, string name) =>
-            item[name] is JsonValue position && position.TryGetValue<int>(out var index) && index >= 0 && index < data.Count ? data[index] : null;
-
-        string? Text(JsonObject item, string name) => ValueOf(item, name) is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
-
-        int Count(JsonObject item, string name) => ValueOf(item, name) is JsonValue value && value.TryGetValue<int>(out var count) ? count : 0;
-    }
-
-    private static JsonArray? Parse(string json)
-    {
-        try
-        {
-            return JsonNode.Parse(json) as JsonArray;
-        }
-        catch (JsonException)
+        if (await _web.FetchAsync(address, MaximumBytes, cancellationToken) is not { } download)
         {
             return null;
         }
+
+        if (CoverPageData.Read(Encoding.UTF8.GetString(download.Content)) is not { } game)
+        {
+            LogOtherForm(download.Address);
+            return null;
+        }
+
+        return game.IsReleased && platformName.Equals(game.Platform, StringComparison.OrdinalIgnoreCase)
+            ? new CoverPage(download.Address, $"{game.Name} - LaunchBox Games Database", HasTitle(game, title), FrontsOf(game))
+            : null;
     }
+
+    private static bool HasTitle(CoverPageData game, string title) => game.OtherNames.Prepend(game.Name).Any(name => KeyOf(name) == KeyOf(title));
+
+    private static List<CoverFront> FrontsOf(CoverPageData game) =>
+        [.. game.Fronts.Select(front => new CoverFront(new Uri($"{Pictures}/{Uri.EscapeDataString(front.File)}"), front.Region, front.Width, front.Height))];
 
     // Letters and digits only, so "Pokémon: Blue & Red" and "Pokemon Blue and Red" are the same.
     private static string KeyOf(string title) => string.Concat(title
@@ -157,24 +130,10 @@ internal sealed partial class CoverDatabase(PublicWebClient web, ILogger<CoverDa
         .Where(character => char.IsLetterOrDigit(character) && CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark))
         .ToUpperInvariant();
 
-    private static string TextOf(string html) => WebUtility.HtmlDecode(html).Trim();
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Address} has another form than expected, so its covers cannot be read.")]
+    private partial void LogOtherForm(Uri address);
 
-    private async Task<string?> ReadAsync(Uri address, CancellationToken cancellationToken) =>
-        await _web.FetchAsync(address, MaximumBytes, cancellationToken) is { } download ? Encoding.UTF8.GetString(download.Content) : null;
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No covers on {Address}. The page may have changed.")]
-    private partial void LogNoFronts(Uri address);
-
-    [GeneratedRegex("""
-        <a\s[^>]*href="(?<path>/games/details/[^"]+)"[^>]*>
-        (?:(?!</a>).)*?<h3[^>]*>(?<title>[^<]*)</h3>\s*<p[^>]*>(?<platform>[^<]*)</p>
-        (?:(?:(?!</a>).)*?class="releaseDate">\s*<span[^>]*>(?<status>[^<]*)</span>)?
-        """, RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex Results();
-
-    [GeneratedRegex("""<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>""", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex PageData();
-
-    [GeneratedRegex("<title>([^<]*)</title>", RegexOptions.IgnoreCase)]
-    private static partial Regex PageTitle();
+    // A game has several pages there, such as one with all its pictures, with the same number.
+    [GeneratedRegex(@"^https://gamesdb\.launchbox-app\.com/games/(?:details|images)/(?<game>(?<number>[0-9]{1,9})(?:-[^/?#]*)?)", RegexOptions.IgnoreCase)]
+    private static partial Regex GameNumber();
 }

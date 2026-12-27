@@ -14,7 +14,8 @@ internal static class GameType
     private const string PagesAboutTheCopy = """
         - First pages that show the barcode or the code of this copy, such as shops, marketplaces and collectors' databases. They tell its platform, region, language and edition.
         - Then one or two pages about the game on this platform, such as Wikipedia or a game database, for the publisher, developer, release date and genre.
-        - Stop as soon as two sites state each attribute, or when a search for it finds nothing. Four searches are usually enough.
+        - Then the game in the LaunchBox Games Database, for coverPages. This search stands on its own, without any other query beside it, because its results get lost among those of others: site:gamesdb.launchbox-app.com with the title and the platform. Never answer before it.
+        - Stop when two sites state each attribute, or when a search for it finds nothing. Four searches are usually enough.
         - region, edition, boxLanguage and ageRating belong to this copy: report them only from pages about it.
         """;
 

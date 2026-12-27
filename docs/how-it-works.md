@@ -39,6 +39,9 @@ the word of one site.
 Not the answer, but the evidence: the pages, what each one states, and what you
 decided by hand. The answer is made from it each time you open it.
 
+Pictures are copied to your own server, for your own use. They stay the property of
+their makers and publishers: ask them before you publish one.
+
 ## Its limits
 
 - Many sites refuse a visit by a program. Then the provider's word counts, but only

@@ -82,6 +82,11 @@ internal static class LookupTasks
             return new ProviderTask("identify", IdentifyInstructions, InputOf(data), JsonSchema.Object([.. properties]), country);
         }
 
+        if (type.HasCover)
+        {
+            properties.Add(("coverPages", CoverPages()));
+        }
+
         properties.Add(("attributes", AttributesOf(type)));
         var instructions = $"""
             You find out which product a barcode, type number or name belongs to, and collect what web pages say about exactly that product, for a service that compares products line by line. The service decides which page is right; you report what each page says.
@@ -106,6 +111,11 @@ internal static class LookupTasks
         if (type.Research is null)
         {
             properties.Insert(0, ("makerPage", JsonSchema.Text("The page of the maker's own site that you read, also listed in sources. Empty only after a search on that site found nothing.")));
+        }
+
+        if (type.HasCover)
+        {
+            properties.Insert(0, ("coverPages", CoverPages()));
         }
 
         var data = new
@@ -177,6 +187,10 @@ internal static class LookupTasks
         ("title", JsonSchema.Text()),
         ("kind", JsonSchema.OneOf(["shop", "database", "other"], PageKinds)),
         ("codes", JsonSchema.List(JsonSchema.Text()))));
+
+    private static JsonObject CoverPages() => JsonSchema.List(JsonSchema.Text(), $"""
+        The pages of the LaunchBox Games Database that may be about this game for this platform, such as https://{CoverDatabase.Site}/games/details/123-title. The likeliest first, at most 3. The game may have the title of another region there. Copied from search results, never made up. Empty only after a search on that site found nothing.
+        """);
 
     private static JsonObject ReadingOf(AttributeDefinition attribute)
     {

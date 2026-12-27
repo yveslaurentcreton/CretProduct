@@ -23,8 +23,9 @@ range, or that of another region. So CretProduct does not trust an address or a
 caption, but lets the AI look:
 
 1. It gathers up to eight pictures, from the pages that show the barcode and from
-   the [LaunchBox Games Database](https://gamesdb.launchbox-app.com/), a collection
-   of scans by volunteers.
+   the page of the game in the [LaunchBox Games
+   Database](https://gamesdb.launchbox-app.com/), a collection of scans by
+   volunteers. The provider finds that page.
 2. The provider reports what is visible on each: is it this game, is it the front,
    and which edition, language and rating label are on it?
 3. The front of exactly your version goes first. When there is none, you see
@@ -36,5 +37,6 @@ always [choose another one](looking-up.md#when-something-is-in-doubt).
 With a provider that cannot look at pictures, the covers are shown as they were
 found, without a judgement.
 
-CretProduct opens two pages of that database per game, one game at a time, and
-names it as the source.
+CretProduct opens that one page and its covers, one game at a time, and names the
+database as the source. It leaves the search page alone, because the site closes it
+for programs.
