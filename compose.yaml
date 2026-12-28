@@ -9,7 +9,7 @@ name: cretproduct
 services:
   cretproduct:
     # Each release sets its own version here.
-    image: ghcr.io/yveslaurentcreton/cretproduct:0.1.1 # x-release-please-version
+    image: ghcr.io/yveslaurentcreton/cretproduct:0.2.0 # x-release-please-version
     container_name: cretproduct
     restart: unless-stopped
     ports:
