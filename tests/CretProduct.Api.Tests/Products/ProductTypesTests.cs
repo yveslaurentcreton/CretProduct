@@ -39,7 +39,8 @@ public sealed class ProductTypesTests
     [InlineData("laptop", "Contoso", "Book 17", "Contoso Book 17")]
     [InlineData("laptop", "Contoso", "Contoso Book 17", "Contoso Book 17")]
     [InlineData("game", "Contoso Games", "Sky Harbour", "Sky Harbour")]
-    public void NameOf_BrandAndModel_NamesAGameByItsTitle(string typeKey, string brand, string model, string expected)
+    [InlineData("book", "Northwind Press", "Low Tide", "Low Tide")]
+    public void NameOf_BrandAndModel_NamesGamesAndBooksByTheirTitle(string typeKey, string brand, string model, string expected)
     {
         // Act
         var name = ProductTypes.Find(typeKey)!.NameOf(brand, model);

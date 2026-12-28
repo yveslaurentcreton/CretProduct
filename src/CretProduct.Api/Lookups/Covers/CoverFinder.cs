@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using Api.Lookups.Answers;
 using Api.Lookups.Evidence;
 using Api.Pages;
+using Api.Products.Types;
 using Api.Providers;
 
 namespace Api.Lookups.Covers;
@@ -47,14 +48,14 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
     private readonly ProviderCaller _providers = providers;
     private readonly ILogger<CoverFinder> _logger = logger;
 
-    public async Task<FoundCovers> FindAsync(EvidenceRecord evidence, CollectedEvidence collected, CoverSubject copy, Provider provider, CancellationToken cancellationToken)
+    public async Task<FoundCovers> FindAsync(EvidenceRecord evidence, CollectedEvidence collected, CoverRules rules, CoverSubject copy, Provider provider, CancellationToken cancellationToken)
     {
         var fromPages = _pictures.CollectCoversAsync(collected.Pictures, cancellationToken);
-        var page = copy.Platform is null ? null : await _database.FindAsync(collected.CoverPages, copy.Title, copy.Platform, cancellationToken);
+        var page = !rules.IsInDatabase || copy.Platform is null ? null : await _database.FindAsync(collected.CoverPages, copy.Title, copy.Platform, cancellationToken);
         var (extended, databasePage) = AddPage(evidence, page);
         var fromDatabase = page is null ? [] : await SaveAsync(Choose(page.Fronts, copy), databasePage, cancellationToken);
         IReadOnlyList<EvidenceImage> found = [.. fromDatabase.Concat(await fromPages).DistinctBy(image => image.FileName)];
-        var (covers, usage) = found.Count == 0 ? (found, ProviderUsage.None) : await LookAsync(copy, found, provider, cancellationToken);
+        var (covers, usage) = found.Count == 0 ? (found, ProviderUsage.None) : await LookAsync(rules, copy, found, provider, cancellationToken);
 
         // A game under another name may be another game. Without someone who looked, its covers are left out.
         var certain = page is { HasAskedTitle: false } ? [.. covers.Where(cover => cover.View is not null || cover.Page != databasePage)] : covers;
@@ -77,7 +78,7 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
 
     private async Task<IReadOnlyList<EvidenceImage>> SaveAsync(IEnumerable<CoverFront> fronts, int page, CancellationToken cancellationToken)
     {
-        var saved = await Task.WhenAll(fronts.Select(front => _images.SaveAsync(front.Picture, cancellationToken)));
+        var saved = await Task.WhenAll(fronts.Select(front => _images.SaveAsync(front.Picture, ImageStore.SmallestCover, cancellationToken)));
         return [.. saved.OfType<StoredImage>().Select(image => new EvidenceImage(image.FileName, image.Width, image.Height, page))];
     }
 
@@ -96,6 +97,7 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
         fronts.Any(isWanted) ? [.. fronts.Where(isWanted)] : fronts;
 
     private async Task<(IReadOnlyList<EvidenceImage> Covers, ProviderUsage Usage)> LookAsync(
+        CoverRules rules,
         CoverSubject copy,
         IReadOnlyList<EvidenceImage> found,
         Provider provider,
@@ -105,7 +107,7 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
         limited.CancelAfter(Patience);
         try
         {
-            var task = LookupTasks.Look(copy, [.. found.Select(image => _images.FindFile(image.FileName)!)]);
+            var task = LookupTasks.Look(rules, copy, [.. found.Select(image => _images.FindFile(image.FileName)!)]);
             var reply = await _providers.AskAsync<LookAnswer>(provider, task, new Progress<int>(), limited.Token);
             var pictures = reply.Content.Pictures;
             return (pictures.Count == 0 ? found : Order(found, pictures), reply.Usage);
@@ -127,7 +129,7 @@ internal sealed partial class CoverFinder(CoverDatabase database, PictureCollect
     private static IReadOnlyList<EvidenceImage> Order(IReadOnlyList<EvidenceImage> images, IReadOnlyList<SeenPicture> seen) =>
     [
         .. seen
-            .Where(picture => picture.Game && picture.Number >= 1 && picture.Number <= images.Count)
+            .Where(picture => picture.Shown && picture.Number >= 1 && picture.Number <= images.Count)
             .DistinctBy(picture => picture.Number)
             .Select(picture => images[picture.Number - 1] with
             {

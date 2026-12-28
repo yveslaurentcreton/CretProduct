@@ -4,20 +4,30 @@ using Api.Products.Types;
 
 namespace Api.Lookups.Covers;
 
-// The copy whose cover is wanted. What is not known is null.
+// The copy whose cover is wanted. What is not known, or does not exist for its type, is null.
 internal sealed record CoverSubject
 {
     public required string Title { get; init; }
 
-    public required string? Platform { get; init; }
+    public string? By { get; init; }
 
-    public required string? Region { get; init; }
+    public string? Platform { get; init; }
 
-    public required string? Edition { get; init; }
+    public string? Medium { get; init; }
 
-    public required string? BoxLanguage { get; init; }
+    public string? Season { get; init; }
 
-    public required string? AgeRating { get; init; }
+    public string? Region { get; init; }
+
+    public string? Edition { get; init; }
+
+    public string? Publisher { get; init; }
+
+    public string? Language { get; init; }
+
+    public string? BoxLanguage { get; init; }
+
+    public string? AgeRating { get; init; }
 
     public static CoverSubject Of(Product product, Verdict verdict)
     {
@@ -27,9 +37,14 @@ internal sealed record CoverSubject
         return new CoverSubject
         {
             Title = product.Model,
+            By = verdict.TextOf(MusicType.Artist) ?? verdict.TextOf(BookType.Author),
             Platform = verdict.TextOf(GameType.Platform),
+            Medium = verdict.TextOf(CollectibleAttributes.Medium),
+            Season = verdict.TextOf(FilmType.Season),
             Region = region,
             Edition = verdict.TextOf(GameType.Edition),
+            Publisher = product.Type == BookType.Key ? verdict.TextOf(BookType.Publisher) : null,
+            Language = verdict.TextOf(BookType.Language),
 
             // The front of such a box is in English, with the other languages on the back.
             BoxLanguage = language == GameType.SeveralLanguages ? null : language,

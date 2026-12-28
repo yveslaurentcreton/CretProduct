@@ -25,7 +25,7 @@
 
 Give CretProduct a barcode, a type number or a name. An AI of your choice searches the web, CretProduct [checks what the pages say](https://yveslaurentcreton.github.io/CretProduct/how-it-works/), and you get the same document every time: what the product is, its attributes in fixed units, its picture, and for every value how certain it is and which pages say so.
 
-- **Compare line by line.** Laptops, phones, tablets, monitors, printers and video games each have [their own fixed attributes](https://yveslaurentcreton.github.io/CretProduct/product-types/).
+- **Compare line by line.** Laptops, phones, tablets, monitors, printers, video games, films, albums and books each have [their own fixed attributes](https://yveslaurentcreton.github.io/CretProduct/product-types/).
 - **Doubt is visible.** When pages disagree or a barcode fits several versions, [you see the options and choose](https://yveslaurentcreton.github.io/CretProduct/looking-up/#when-something-is-in-doubt).
 - **Your server, your AI.** One container, with OpenAI or a compatible address, Claude, or [Codex with your own ChatGPT subscription](https://yveslaurentcreton.github.io/CretProduct/providers/).
 - **Made to connect.** [One HTTP API](https://yveslaurentcreton.github.io/CretProduct/api/) for the screens and for your own systems.

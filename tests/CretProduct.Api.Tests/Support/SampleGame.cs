@@ -43,7 +43,7 @@ internal static class SampleGame
         ["pictures"] = new JsonArray([.. pictures.Select((picture, index) => new JsonObject
         {
             ["number"] = index + 1,
-            ["game"] = true,
+            ["shown"] = true,
             ["view"] = picture.View,
             ["title"] = "Sky Harbour",
             ["seen"] = $"Picture {index + 1}",

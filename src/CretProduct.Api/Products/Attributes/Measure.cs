@@ -41,6 +41,8 @@ internal sealed class Measure
 
     public static Measure Power { get; } = new("W");
 
+    public static Measure Minutes { get; } = new("min", ("hours", hours => hours * 60));
+
     public static Measure Months { get; } = new("months", ("years", years => years * 12));
 
     // 720p, 1080p and so on name the lines of a 16:9 picture.

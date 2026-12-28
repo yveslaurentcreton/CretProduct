@@ -87,6 +87,7 @@ public sealed partial class DocumentationTests
 
     private static string FormOf(AttributeDefinition attribute) => attribute.Form switch
     {
+        _ when attribute is NamesAttribute => "Names, separated by commas",
         AttributeForm.Number => attribute.Unit is null ? "Number" : $"Number, in {attribute.Unit}",
         AttributeForm.YesNo => "Yes or no",
         AttributeForm.Choice => string.Join(", ", attribute.Options).Replace("|", "\\|", StringComparison.Ordinal),

@@ -12,6 +12,9 @@ internal static class ProductTypes
         MonitorType.Definition,
         PrinterType.Definition,
         GameType.Definition,
+        FilmType.Definition,
+        MusicType.Definition,
+        BookType.Definition,
         GeneralType.Definition,
     ];
 

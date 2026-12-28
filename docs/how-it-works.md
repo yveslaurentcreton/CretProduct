@@ -14,7 +14,7 @@ So CretProduct lets it search and report, and leaves every decision to code.
    code. It brings the values into one unit, so 17.3 inch and 43.9 cm are the same.
 4. **Decide.** See below.
 5. **Choose the picture.** For a device, the picture in the product data of a page
-   that shows the exact code. For a game, a [cover that was looked
+   that shows the exact code. For a game, film, album or book, a [cover that was looked
    at](video-games.md#covers).
 
 Without a product type the second step takes two questions: first what the product is,

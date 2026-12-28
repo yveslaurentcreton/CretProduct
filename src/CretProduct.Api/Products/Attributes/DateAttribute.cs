@@ -7,10 +7,11 @@ namespace Api.Products.Attributes;
 // A day, a month or a year, because a page may give no more than the year: 2007-11-16, 2007-11 or 2007.
 internal sealed class DateAttribute : AttributeDefinition
 {
-    private const int EarliestYear = 1950;
     private const int LatestYear = 2100;
 
     private static readonly string[] Notations = ["yyyy-MM-dd", "yyyy-MM", "yyyy"];
+
+    public int EarliestYear { get; init; } = 1950;
 
     public override AttributeForm Form => AttributeForm.Date;
 
@@ -24,7 +25,7 @@ internal sealed class DateAttribute : AttributeDefinition
         }
 
         var text = value.GetString()!.Trim();
-        return DateOnly.TryParseExact(text, Notations, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && date.Year is >= EarliestYear and <= LatestYear
+        return DateOnly.TryParseExact(text, Notations, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && date.Year >= EarliestYear && date.Year <= LatestYear
             ? JsonValue.Create(text)
             : null;
     }

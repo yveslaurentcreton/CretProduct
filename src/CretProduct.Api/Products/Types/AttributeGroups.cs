@@ -13,5 +13,8 @@ internal static class AttributeGroups
     public const string Keyboard = "Keyboard";
     public const string Version = "This version";
     public const string Game = "Game";
+    public const string Film = "Film";
+    public const string Album = "Album";
+    public const string Book = "Book";
     public const string General = "General";
 }

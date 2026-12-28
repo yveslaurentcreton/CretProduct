@@ -186,6 +186,65 @@ Key: `game`
 | Publisher | `publisher` | Text |
 | Release date | `releaseDate` | Date |
 
+## Film or series
+
+Key: `film`
+
+| Attribute | Key | Form |
+| --- | --- | --- |
+| Medium | `medium` | DVD, Blu-ray, 4K Ultra HD, Blu-ray 3D, HD DVD, UMD, VHS, LaserDisc, Video CD |
+| Season | `season` | Text |
+| Edition | `edition` | Text |
+| Discs | `discs` | Number |
+| Region code | `regionCode` | 1, 2, 3, 4, 5, 6, A, B, C, Region free |
+| Spoken languages | `audioLanguages` | Names, separated by commas |
+| Subtitles | `subtitles` | Names, separated by commas |
+| Age rating | `ageRating` | Kijkwijzer AL, Kijkwijzer 6, Kijkwijzer 9, Kijkwijzer 12, Kijkwijzer 14, Kijkwijzer 16, Kijkwijzer 18, KT, KNT, FSK 0, FSK 6, FSK 12, FSK 16, FSK 18, BBFC U, BBFC PG, BBFC 12, BBFC 15, BBFC 18, CNC U, CNC 10, CNC 12, CNC 16, CNC 18, MPA G, MPA PG, MPA PG-13, MPA R, MPA NC-17 |
+| Release date | `releaseDate` | Date |
+| Genre | `genre` | Action, Adventure, Animation, Biography, Comedy, Concert, Crime, Documentary, Drama, Family, Fantasy, History, Horror, Musical, Mystery, Romance, Science fiction, Sport, Thriller, War, Western |
+| Director | `director` | Names, separated by commas |
+| Actors | `actors` | Names, separated by commas |
+| Studio | `studio` | Text |
+| Running time | `runtime` | Number, in min |
+| First released | `firstReleased` | Date |
+| Original title | `originalTitle` | Text |
+
+## Album or single
+
+Key: `music`
+
+| Attribute | Key | Form |
+| --- | --- | --- |
+| Medium | `medium` | CD, LP, 10-inch record, 7-inch single, 12-inch single, CD single, Cassette, SACD, MiniDisc, Blu-ray Audio, DVD-Audio |
+| Edition | `edition` | Text |
+| Discs | `discs` | Number |
+| Tracks | `tracks` | Number |
+| Label | `label` | Text |
+| Release date | `releaseDate` | Date |
+| Artist | `artist` | Text |
+| Genre | `genre` | Pop, Rock, Alternative, Metal, Punk, Electronic, Dance, Hip-hop, R&B, Soul, Funk, Jazz, Blues, Classical, Country, Folk, Reggae, Latin, World, Soundtrack, Children, Spoken word |
+| Running time | `runtime` | Number, in min |
+| First released | `firstReleased` | Date |
+
+## Book
+
+Key: `book`
+
+| Attribute | Key | Form |
+| --- | --- | --- |
+| Binding | `binding` | Paperback, Mass-market paperback, Hardcover, Leather-bound, Board book, Spiral-bound, Box set |
+| Edition | `edition` | Text |
+| Language | `language` | Several languages, English, Dutch, French, German, Spanish, Italian, Portuguese, Swedish, Danish, Norwegian, Finnish, Icelandic, Polish, Czech, Hungarian, Romanian, Greek, Turkish, Russian, Ukrainian, Arabic, Hebrew, Japanese, Chinese, Korean, Latin, Frisian, Afrikaans |
+| Publisher | `publisher` | Text |
+| Pages | `pages` | Number |
+| Release date | `releaseDate` | Date |
+| Author | `author` | Names, separated by commas |
+| Series | `series` | Text |
+| Volume | `volume` | Text |
+| Genre | `genre` | Fiction, Fantasy, Science fiction, Crime and thriller, Horror, Romance, Historical fiction, Young adult, Children, Comics, Poetry, Drama, Non-fiction, Biography, History, Science, Nature, Travel, Cooking, Art, Health, Business, Computing, Religion, Philosophy, Reference |
+| First released | `firstReleased` | Date |
+| Original title | `originalTitle` | Text |
+
 ## Other
 
 Key: `general`

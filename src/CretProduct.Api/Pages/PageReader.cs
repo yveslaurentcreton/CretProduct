@@ -84,7 +84,9 @@ internal sealed partial class PageReader(PublicWebClient web)
     private static bool IsProduct(JsonObject data) =>
         data["@type"] is JsonArray types ? types.Any(type => IsProductName(type)) : IsProductName(data["@type"]);
 
-    private static bool IsProductName(JsonNode? type) => type?.ToString() is "Product" or "ProductGroup" or "IndividualProduct" or "ProductModel";
+    // A shop describes a product; a library or a collectors' database describes the work itself.
+    private static bool IsProductName(JsonNode? type) => type?.ToString() is
+        "Product" or "ProductGroup" or "IndividualProduct" or "ProductModel" or "Book" or "Movie" or "TVSeries" or "MusicAlbum" or "MusicRelease" or "VideoGame";
 
     private static IEnumerable<string> AddressesIn(JsonNode? image) => image switch
     {

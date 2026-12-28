@@ -7,7 +7,7 @@ internet:
 
 | To | What for | What it learns |
 | --- | --- | --- |
-| Your provider | Every new lookup and every test | The question, the product type and country, the pages found so far, and for a game the pictures of its box |
+| Your provider | Every new lookup and every test | The question, the product type and country, the pages found so far, and for a game, film, album or book the pictures of its cover |
 | The pages that the provider reports | Looking for the exact code and a picture | That someone at your address opens that page. The visitor calls itself `ProductPageReader` |
 | `gamesdb.launchbox-app.com` and `images.launchbox-app.com` | Covers, for a video game only | That someone at your address opens the page of that game |
 

@@ -59,7 +59,7 @@ internal sealed class ChooseImage(LookupDbContext database, ImageStore images, P
             return null;
         }
 
-        var stored = await _images.SaveAsync(url, cancellationToken) ?? await FetchFromPageAsync(url, cancellationToken);
+        var stored = await _images.SaveAsync(url, ImageStore.SmallestCover, cancellationToken) ?? await FetchFromPageAsync(url, cancellationToken);
         return stored is null ? null : new ChosenImage(stored.FileName, stored.Width, stored.Height, url.AbsoluteUri);
     }
 
@@ -68,7 +68,7 @@ internal sealed class ChooseImage(LookupDbContext database, ImageStore images, P
         var content = await _reader.ReadAsync(page, [], cancellationToken);
         foreach (var picture in (content?.SharedImages ?? []).Take(1).Concat((content?.ProductImages ?? []).Take(1)))
         {
-            if (await _images.SaveAsync(picture, cancellationToken) is { } stored)
+            if (await _images.SaveAsync(picture, ImageStore.SmallestCover, cancellationToken) is { } stored)
             {
                 return stored;
             }
