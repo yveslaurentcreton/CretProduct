@@ -20,6 +20,7 @@ code as it stands.
 - [Looking a product up](looking-up.md): what you can ask, how certain an answer
   is, and how to choose when something is in doubt.
 - [Video games](video-games.md): covers, versions and codes.
+- [Films, music and books](films-music-books.md): what to ask with, and their covers.
 - [Product types](product-types.md): the attributes of every type.
 - [From another system](api.md): the API and the document that every lookup
   returns.

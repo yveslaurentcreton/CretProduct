@@ -98,7 +98,7 @@ All fields are always there.
 | `progress` | While it runs: the `step` (`identify`, `specify`, `check` or `cover`) and the number of `searches`. During `cover` the rest of the document is filled in |
 | `doubts` | Why it is uncertain: `codeNotSeen` (the exact code was not found on a page), `oneSource` (less than half of the values stand on two sites), `severalMatches` (the question fits several versions) |
 | `error` | Why it failed, for a person to read |
-| `product.mpn` | The type number of the maker, or the code on a game. `null` when it is not known |
+| `product.mpn` | The type number of the maker, the code on a game, or the catalogue number of an album. `null` when it is not known |
 | `versions` | What the question may mean when it fits several versions, with `product` as the best guess. Each has a `name` that sets it apart, `mpn`, `ean`, the `query` that leads to exactly that version, and a `productId` when it is stored already |
 | `attributes[].value` | Text, a number, or `true` or `false`; the [product type](product-types.md) says which. `null` when it is not known. A date is `2007-11-16`, `2007-11` or `2007` |
 | `attributes[].certainty` | `confirmed`, `single`, `disputed`, `corrected` (by hand) or `null` |

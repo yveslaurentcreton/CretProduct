@@ -11,7 +11,10 @@ internal sealed record StoredImage(string FileName, string Address, int Width, i
 internal sealed partial class ImageStore(PublicWebClient web, IOptions<DataOptions> options)
 {
     private const int MaximumBytes = 8 * 1024 * 1024;
-    private const int MinimumSide = 200;
+    public const int SmallestPicture = 200;
+
+    // Small, but someone looks whether it is the right one, and a small cover is better than none.
+    public const int SmallestCover = 120;
 
     // A product picture is not a banner or a strip.
     private const int MaximumProportion = 3;
@@ -19,7 +22,7 @@ internal sealed partial class ImageStore(PublicWebClient web, IOptions<DataOptio
     private readonly PublicWebClient _web = web;
     private readonly string _directory = options.Value.ImageDirectory;
 
-    public async Task<StoredImage?> SaveAsync(Uri address, CancellationToken cancellationToken)
+    public async Task<StoredImage?> SaveAsync(Uri address, int smallestSide, CancellationToken cancellationToken)
     {
         var download = await _web.FetchAsync(address, MaximumBytes, cancellationToken);
         if (download is null || ExtensionOf(download.Content) is not { } extension || ImageSize.Read(download.Content) is not var (width, height))
@@ -27,7 +30,7 @@ internal sealed partial class ImageStore(PublicWebClient web, IOptions<DataOptio
             return null;
         }
 
-        if (Math.Min(width, height) < MinimumSide || Math.Max(width, height) > Math.Min(width, height) * MaximumProportion)
+        if (Math.Min(width, height) < smallestSide || Math.Max(width, height) > Math.Min(width, height) * MaximumProportion)
         {
             return null;
         }

@@ -19,6 +19,19 @@ internal static class GameType
         - region, edition, boxLanguage and ageRating belong to this copy: report them only from pages about it.
         """;
 
+    private static readonly CoverRules Box = new()
+    {
+        Subject = "a video game",
+        Shown = "the box of this game for this platform. The bar, the logo and the shape of the box tell the platform",
+        Front = "the front of the box fills the picture, seen straight on",
+        Box = "the box is seen at an angle or with something around it",
+        Other = "there is no box: a disc, the back, a screenshot, artwork without the logo of a platform, or a placeholder",
+        Seen = "the edition, the language of the text and the rating label",
+        Same = "the title, edition, language and rating label fit this copy",
+        Different = "another edition, a budget range such as Platinum or Selects, a title or text in another language, or the rating label of another region (ESRB in North America, CERO in Japan, USK in Germany, PEGI in the rest of Europe)",
+        IsInDatabase = true,
+    };
+
     public static ProductType Definition { get; } = new("game", "Video game",
     [
         new ChoiceAttribute
@@ -117,7 +130,7 @@ internal static class GameType
     {
         Research = PagesAboutTheCopy,
         NameAttribute = Platform,
-        HasCover = true,
+        Cover = Box,
         SharesBarcodes = true,
         Labels = new(Brand: null, "Title", "Code"),
     };

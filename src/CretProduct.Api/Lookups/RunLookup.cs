@@ -125,12 +125,12 @@ internal sealed partial class RunLookup(
             Run = RunSoFar(lookup, provider),
         };
         var product = await _storeProduct.ExecuteAsync(found, record, _time.GetUtcNow(), cancellationToken);
-        if (found.Type.HasCover)
+        if (found.Type.Cover is { } rules)
         {
             lookup.Show(product.Id);
             await _database.SaveChangesAsync(cancellationToken);
             _progress.Begin(lookup.Id, LookupStep.Cover, lookup.Usage.Searches);
-            var covers = await _covers.FindAsync(record, collected, CoverSubject.Of(product, Verdict.On(product, found.Question)), provider, cancellationToken);
+            var covers = await _covers.FindAsync(record, collected, rules, CoverSubject.Of(product, Verdict.On(product, found.Question)), provider, cancellationToken);
             lookup.AddUsage(covers.Usage);
             product.Illustrate(covers.Evidence with { Run = RunSoFar(lookup, provider) });
         }

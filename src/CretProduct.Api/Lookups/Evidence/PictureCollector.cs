@@ -23,7 +23,7 @@ internal sealed class PictureCollector(ImageStore images)
             .Concat(exact.SelectMany(page => page.Shared.Select(picture => (Picture: picture, page.Page))))
             .DistinctBy(candidate => candidate.Picture)
             .Take(MaximumAttempts);
-        var saved = await Task.WhenAll(candidates.Select(candidate => SaveAsync(candidate.Picture, candidate.Page, cancellationToken)));
+        var saved = await Task.WhenAll(candidates.Select(candidate => SaveAsync(candidate.Picture, ImageStore.SmallestPicture, candidate.Page, cancellationToken)));
         return [.. saved.OfType<EvidenceImage>().DistinctBy(image => image.FileName).Take(MaximumPictures)];
     }
 
@@ -40,10 +40,10 @@ internal sealed class PictureCollector(ImageStore images)
     private async Task<EvidenceImage?> SaveLargestAsync(PagePictures page, CancellationToken cancellationToken)
     {
         var pictures = page.Product.Take(1).Concat(page.Shared.Take(1)).Distinct();
-        var saved = await Task.WhenAll(pictures.Select(picture => SaveAsync(picture, page.Page, cancellationToken)));
+        var saved = await Task.WhenAll(pictures.Select(picture => SaveAsync(picture, ImageStore.SmallestCover, page.Page, cancellationToken)));
         return saved.OfType<EvidenceImage>().MaxBy(image => image.Width * image.Height);
     }
 
-    private async Task<EvidenceImage?> SaveAsync(Uri picture, int page, CancellationToken cancellationToken) =>
-        await _images.SaveAsync(picture, cancellationToken) is { } saved ? new EvidenceImage(saved.FileName, saved.Width, saved.Height, page) : null;
+    private async Task<EvidenceImage?> SaveAsync(Uri picture, int smallestSide, int page, CancellationToken cancellationToken) =>
+        await _images.SaveAsync(picture, smallestSide, cancellationToken) is { } saved ? new EvidenceImage(saved.FileName, saved.Width, saved.Height, page) : null;
 }
