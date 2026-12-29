@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/yveslaurentcreton/CretProduct/compare/v0.1.1...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* look up films, music and books ([#8](https://github.com/yveslaurentcreton/CretProduct/issues/8)) ([f113a1b](https://github.com/yveslaurentcreton/CretProduct/commit/f113a1b0b83fca5e7fc7c3f9081802d591ea1089))
+
 ## [0.1.1](https://github.com/yveslaurentcreton/CretProduct/compare/v0.1.0...v0.1.1) (2026-12-27)
 
 

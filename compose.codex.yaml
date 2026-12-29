@@ -7,7 +7,7 @@
 services:
   cretproduct:
     # The same version, in the variant that holds Codex.
-    image: ghcr.io/yveslaurentcreton/cretproduct:${CRETPRODUCT_VERSION:-0.1.1}-codex # x-release-please-version
+    image: ghcr.io/yveslaurentcreton/cretproduct:${CRETPRODUCT_VERSION:-0.2.0}-codex # x-release-please-version
     volumes:
       - codex:/codex
 
